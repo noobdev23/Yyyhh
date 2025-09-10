@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance & Crypto Calculators</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f5f8fa;
+            --card-bg: #ffffff;
+            --text-color: #1a202c;
+            --secondary-text: #4a5568;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --border-color: #e2e8f0;
+            --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 40px 20px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin: 0;
+        }
+        
+        header p {
+            font-size: 1.125rem;
+            color: var(--secondary-text);
+            margin-top: 10px;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            padding: 30px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .input-group {
+            margin-top: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--secondary-text);
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            margin-top: auto;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        .result-box {
+            margin-top: 25px;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .result-box p {
+            margin: 0;
+            font-size: 0.875rem;
+            color: var(--secondary-text);
+            font-weight: 500;
+        }
+
+        .result-box span {
+            display: block;
+            margin-top: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        /* Bar Graph Styles */
+        .bar-chart-container {
+            width: 100%;
+            height: 100px;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .bar-chart-bar {
+            flex: 1;
+            height: 0;
+            background-color: var(--primary-color);
+            transition: height 0.5s ease-in-out;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-top: 10px;
+        }
+
+        .bar-chart-bar:first-child {
+            background-color: #f6ad55; /* Orange for Debt/Liabilities */
+        }
+
+        .bar-chart-bar:last-child {
+            background-color: #48bb78; /* Green for Equity/Assets */
+        }
+        
+        .bar-chart-label {
+            position: absolute;
+            bottom: 5px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            white-space: nowrap;
+        }
+
+        .bar-chart-value {
+            position: absolute;
+            top: 5px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Finance & Crypto Calculators</h1>
+            <p>Your essential tools for financial analysis, stock market insights, and cryptocurrency metrics.</p>
+        </header>
+
+        <main class="calculator-grid">
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>Debt-to-Equity Ratio</h2>
+                </div>
+                <div class="input-group">
+                    <label for="liabilities">Total Liabilities ($)</label>
+                    <input type="number" id="liabilities" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="equity">Total Shareholders' Equity ($)</label>
+                    <input type="number" id="equity" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateDE()">Calculate D/E Ratio</button>
+                <div class="result-box">
+                    <p>Ratio</p>
+                    <span id="deResult">0.00:1</span>
+                </div>
+                <div class="bar-chart-container">
+                    <div class="bar-chart-bar" id="liabBar" style="height: 0;">
+                        <span class="bar-chart-value" id="liabValue">0</span>
+                        <span class="bar-chart-label">Liabilities</span>
+                    </div>
+                    <div class="bar-chart-bar" id="equityBar" style="height: 0;">
+                        <span class="bar-chart-value" id="equityValue">0</span>
+                        <span class="bar-chart-label">Equity</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>P/E Ratio</h2>
+                </div>
+                <div class="input-group">
+                    <label for="stockPrice">Current Stock Price ($)</label>
+                    <input type="number" id="stockPrice" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="eps">Earnings Per Share ($)</label>
+                    <input type="number" id="eps" placeholder="Enter amount">
+                </div>
+                <button onclick="calculatePE()">Calculate P/E Ratio</button>
+                <div class="result-box">
+                    <p>Ratio</p>
+                    <span id="peResult">0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Earnings Per Share</h2>
+                </div>
+                <div class="input-group">
+                    <label for="netIncome">Net Income ($)</label>
+                    <input type="number" id="netIncome" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="sharesOutstanding">Shares Outstanding</label>
+                    <input type="number" id="sharesOutstanding" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateEPS()">Calculate EPS</button>
+                <div class="result-box">
+                    <p>EPS</p>
+                    <span id="epsResult">0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Dividend Yield</h2>
+                </div>
+                <div class="input-group">
+                    <label for="annualDividend">Annual Dividend ($)</label>
+                    <input type="number" id="annualDividend" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="currentPrice">Current Stock Price ($)</label>
+                    <input type="number" id="currentPrice" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateDividendYield()">Calculate Yield</button>
+                <div class="result-box">
+                    <p>Yield</p>
+                    <span id="dividendYieldResult">0.00%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Return on Equity</h2>
+                </div>
+                <div class="input-group">
+                    <label for="netIncomeROE">Net Income ($)</label>
+                    <input type="number" id="netIncomeROE" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="equityROE">Shareholder's Equity ($)</label>
+                    <input type="number" id="equityROE" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateROE()">Calculate ROE</button>
+                <div class="result-box">
+                    <p>ROE</p>
+                    <span id="roeResult">0.00%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>CAGR</h2>
+                </div>
+                <div class="input-group">
+                    <label for="beginningValue">Beginning Value ($)</label>
+                    <input type="number" id="beginningValue" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="endingValue">Ending Value ($)</label>
+                    <input type="number" id="endingValue" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="periods">Number of Periods (Years)</label>
+                    <input type="number" id="periods" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateCAGR()">Calculate CAGR</button>
+                <div class="result-box">
+                    <p>CAGR</p>
+                    <span id="cagrResult">0.00%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Simple Moving Average</h2>
+                </div>
+                <div class="input-group">
+                    <label for="prices">Prices (comma-separated)</label>
+                    <input type="text" id="prices" placeholder="e.g., 10,12,11,15,13">
+                </div>
+                <button onclick="calculateSMA()">Calculate SMA</button>
+                <div class="result-box">
+                    <p>SMA</p>
+                    <span id="smaResult">0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Future Value</h2>
+                </div>
+                <div class="input-group">
+                    <label for="presentValue">Present Value ($)</label>
+                    <input type="number" id="presentValue" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="interestRate">Interest Rate (%)</label>
+                    <input type="number" id="interestRate" placeholder="Enter rate">
+                </div>
+                <div class="input-group">
+                    <label for="compoundingPeriods">Number of Periods (Years)</label>
+                    <input type="number" id="compoundingPeriods" placeholder="Enter periods">
+                </div>
+                <button onclick="calculateFV()">Calculate FV</button>
+                <div class="result-box">
+                    <p>Future Value</p>
+                    <span id="fvResult">$0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Current Ratio</h2>
+                </div>
+                <div class="input-group">
+                    <label for="currentAssets">Current Assets ($)</label>
+                    <input type="number" id="currentAssets" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="currentLiabilities">Current Liabilities ($)</label>
+                    <input type="number" id="currentLiabilities" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateCurrentRatio()">Calculate Ratio</button>
+                <div class="result-box">
+                    <p>Ratio</p>
+                    <span id="currentRatioResult">0.00:1</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Book Value Per Share</h2>
+                </div>
+                <div class="input-group">
+                    <label for="totalEquity">Total Equity ($)</label>
+                    <input type="number" id="totalEquity" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="totalShares">Total Shares Outstanding</label>
+                    <input type="number" id="totalShares" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateBVPS()">Calculate BVPS</button>
+                <div class="result-box">
+                    <p>BVPS</p>
+                    <span id="bvpsResult">$0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Beta</h2>
+                </div>
+                <div class="input-group">
+                    <label for="stockReturn">Stock Return (%)</label>
+                    <input type="number" id="stockReturn" placeholder="Enter percentage">
+                </div>
+                <div class="input-group">
+                    <label for="marketReturn">Market Return (%)</label>
+                    <input type="number" id="marketReturn" placeholder="Enter percentage">
+                </div>
+                <button onclick="calculateBeta()">Calculate Beta</button>
+                <div class="result-box">
+                    <p>Beta</p>
+                    <span id="betaResult">0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Market Capitalization</h2>
+                </div>
+                <div class="input-group">
+                    <label for="mcShares">Shares Outstanding</label>
+                    <input type="number" id="mcShares" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="mcPrice">Current Stock Price ($)</label>
+                    <input type="number" id="mcPrice" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateMC()">Calculate Market Cap</button>
+                <div class="result-box">
+                    <p>Market Cap</p>
+                    <span id="mcResult">$0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Dividend Payout Ratio</h2>
+                </div>
+                <div class="input-group">
+                    <label for="divPerShare">Dividend Per Share ($)</label>
+                    <input type="number" id="divPerShare" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="epsRatio">EPS ($)</label>
+                    <input type="number" id="epsRatio" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateDivPayout()">Calculate Ratio</button>
+                <div class="result-box">
+                    <p>Payout Ratio</p>
+                    <span id="divPayoutResult">0.00%</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Debt-to-Asset Ratio</h2>
+                </div>
+                <div class="input-group">
+                    <label for="totalDebt">Total Debt ($)</label>
+                    <input type="number" id="totalDebt" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="totalAssets">Total Assets ($)</label>
+                    <input type="number" id="totalAssets" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateDebtToAsset()">Calculate Ratio</button>
+                <div class="result-box">
+                    <p>Ratio</p>
+                    <span id="debtToAssetResult">0.00:1</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Inventory Turnover</h2>
+                </div>
+                <div class="input-group">
+                    <label for="cogs">Cost of Goods Sold ($)</label>
+                    <input type="number" id="cogs" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="avgInventory">Average Inventory ($)</label>
+                    <input type="number" id="avgInventory" placeholder="Enter amount">
+                </div>
+                <button onclick="calculateInvTurnover()">Calculate Turnover</button>
+                <div class="result-box">
+                    <p>Turnover</p>
+                    <span id="invTurnoverResult">0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Quick Ratio</h2>
+                </div>
+                <div class="input-group">
+                    <label for="quickAssets">Quick Assets ($)</label>
+                    <input type="number" id="quickAssets" placeholder="Enter amount">
+                </div>
+                <div class="input-group">
+                    <label for="quickLiabilities">Current Liabilities ($)</label>
+                    <input type="number" id="quickLiabilities" placeholder="Enter amount">
+                </div>
+           
